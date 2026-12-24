@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>학교 게시판</title>
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #f4f6fa;
+    color: #222;
+}
+
+header {
+    background: #fff;
+    padding: 22px;
+    border-bottom: 1px solid #e5e7eb;
+}
+
+header h2 {
+    margin: 0;
+    font-size: 22px;
+    color: #263b63;
+}
+
+header p {
+    margin: 7px 0 0;
+    color: #888;
+    font-size: 13px;
+}
+
+.container {
+    max-width: 650px;
+    margin: 25px auto;
+    padding: 0 18px;
+}
+
+.section-title {
+    font-size: 18px;
+    font-weight: bold;
+    margin-bottom: 15px;
+}
+
+.post {
+    background: white;
+    padding: 20px;
+    border-radius: 12px;
+    margin-bottom: 12px;
+    border: 1px solid #e9ebf0;
+}
+
+.post h3 {
+    margin: 0 0 12px;
+    font-size: 17px;
+}
+
+.post-content {
+    font-size: 14px;
+    color: #555;
+    white-space: pre-wrap;
+    line-height: 1.6;
+}
+
+.status {
+    display: inline-block;
+    margin-top: 15px;
+    padding: 6px 10px;
+    background: #fff4dc;
+    color: #d18a16;
+    border-radius: 20px;
+    font-size: 12px;
+}
+
+.empty {
+    text-align: center;
+    padding: 65px 15px;
+    color: #999;
+    background: white;
+    border-radius: 12px;
+}
+
+.add-btn {
+    position: fixed;
+    right: 25px;
+    bottom: 25px;
+    width: 58px;
+    height: 58px;
+    border: none;
+    border-radius: 50%;
+    background: #345caa;
+    color: white;
+    font-size: 34px;
+    cursor: pointer;
+    box-shadow: 0 4px 12px #0002;
+}
+
+.add-btn:active {
+    transform: scale(0.95);
+}
+
+.form-box {
+    background: white;
+    padding: 22px;
+    border-radius: 13px;
+    border: 1px solid #e9ebf0;
+}
+
+.form-box input,
+.form-box textarea {
+    width: 100%;
+    padding: 14px;
+    margin-top: 12px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    font-size: 14px;
+    outline: none;
+    font-family: inherit;
+}
+
+.form-box input:focus,
+.form-box textarea:focus {
+    border-color: #345caa;
+}
+
+.form-box textarea {
+    height: 180px;
+    resize: vertical;
+}
+
+.submit-btn,
+.home-btn {
+    width: 100%;
+    padding: 14px;
+    margin-top: 15px;
+    border: none;
+    border-radius: 8px;
+    font-size: 15px;
+    cursor: pointer;
+}
+
+.submit-btn {
+    background: #345caa;
+    color: white;
+}
+
+.home-btn {
+    background: #eef1f6;
+    color: #444;
+}
+
+.hidden {
+    display: none;
+}
+
+</style>
+</head>
+<body>
+
+<header>
+    <h2>학교 게시판</h2>
+    <p>자유롭게 의견을 남겨보세요.</p>
+</header>
+
+<div class="container">
+
+    <div id="homePage">
+        <div class="section-title">전체 게시글</div>
+        <div id="postList">
+            <div class="empty">아직 등록된 게시글이 없습니다.</div>
+        </div>
+    </div>
+
+    <div id="writePage" class="hidden">
+        <div class="section-title">게시글 작성</div>
+        <div class="form-box">
+            <input type="text" id="title" placeholder="제목을 입력하세요">
+            <textarea id="content" placeholder="내용을 입력하세요"></textarea>
+            <button class="submit-btn" onclick="submitPost()">제출</button>
+            <button class="home-btn" onclick="goHome()">홈으로</button>
+        </div>
+    </div>
+
+    <div id="resultPage" class="hidden">
+        <div class="section-title">게시글 등록</div>
+        <div id="resultPost"></div>
+        <button class="home-btn" onclick="goHome()">홈으로</button>
+    </div>
+
+</div>
+
+<button class="add-btn" id="addBtn" onclick="openWrite()">+</button>
+
+<script>
+let posts = [];
+
+function openWrite() {
+    document.getElementById("homePage").classList.add("hidden");
+    document.getElementById("writePage").classList.remove("hidden");
+    document.getElementById("resultPage").classList.add("hidden");
+    document.getElementById("addBtn").classList.add("hidden");
+}
+
+function submitPost() {
+    const title = document.getElementById("title").value.trim();
+    const content = document.getElementById("content").value.trim();
+
+    if (!title || !content) {
+        alert("제목과 내용을 모두 입력해주세요.");
+        return;
+    }
+
+    const post = { title, content };
+    posts.unshift(post);
+
+    document.getElementById("resultPost").innerHTML = "";
+
+    const card = document.createElement("div");
+    card.className = "post";
+
+    const heading = document.createElement("h3");
+    heading.textContent = post.title;
+
+    const paragraph = document.createElement("div");
+    paragraph.className = "post-content";
+    paragraph.textContent = post.content;
+
+    const status = document.createElement("span");
+    status.className = "status";
+    status.textContent = "● 관리자 검토 대기중";
+
+    card.append(heading, paragraph, status);
+    document.getElementById("resultPost").appendChild(card);
+
+    document.getElementById("writePage").classList.add("hidden");
+    document.getElementById("resultPage").classList.remove("hidden");
+
+    document.getElementById("title").value = "";
+    document.getElementById("content").value = "";
+}
+
+function goHome() {
+    document.getElementById("homePage").classList.remove("hidden");
+    document.getElementById("writePage").classList.add("hidden");
+    document.getElementById("resultPage").classList.add("hidden");
+    document.getElementById("addBtn").classList.remove("hidden");
+
+    renderPosts();
+}
+
+function renderPosts() {
+    const list = document.getElementById("postList");
+    list.innerHTML = "";
+
+    if (posts.length === 0) {
+        list.innerHTML = '<div class="empty">아직 등록된 게시글이 없습니다.</div>';
+        return;
+    }
+
+    posts.forEach(post => {
+        const card = document.createElement("div");
+        card.className = "post";
+
+        const heading = document.createElement("h3");
+        heading.textContent = post.title;
+
+        const paragraph = document.createElement("div");
+        paragraph.className = "post-content";
+        paragraph.textContent = post.content;
+
+        const status = document.createElement("span");
+        status.className = "status";
+        status.textContent = "● 관리자 검토 대기중";
+
+        card.append(heading, paragraph, status);
+        list.appendChild(card);
+    });
+}
+</script>
+
+</body>
+</html>
